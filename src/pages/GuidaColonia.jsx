@@ -1,14 +1,17 @@
-import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, BookOpen, Lock } from 'lucide-react';
+
+const TOTAL_ARTICLES = 11;
 
 const guideTopics = [
   {
     id: 'birreria',
-    tabLabel: '🍺 Regole Birreria',
+    tabLabel: 'Regole Birreria',
+    emoji: '🍺',
     badge: 'Colonia • Hausordnung im Brauhaus',
     title: 'Regolamento della Birreria',
-    subtitle: 'Cosa dà per scontato il "Köbes" (il cameriere tradizionale di Colonia) e perché la "Stange" (il tipico bicchiere cilindrico) contiene solo 0,2 litri',
+    subtitle:
+      'Cosa dà per scontato il "Köbes" (il cameriere tradizionale di Colonia) e perché la "Stange" (il tipico bicchiere cilindrico) contiene solo 0,2 litri',
     image: '/images/brauhaus-koelsch.png',
     paragraphs: [
       'I. LA STANGE CONTIENE 0,2 LITRI: La Kölsch ha poco corpo, poco zucchero residuo e poca anidride carbonica. Se resta ferma troppo a lungo, diventa calda e sgasata. Con un bicchiere piccolo si risolve il problema',
@@ -21,7 +24,8 @@ const guideTopics = [
   },
   {
     id: 'duomo',
-    tabLabel: '⛪ Duomo',
+    tabLabel: 'Duomo',
+    emoji: '⛪',
     badge: 'Tappa Sabato • Ore 10:00',
     title: 'Il Duomo di Colonia (Kölner Dom)',
     subtitle: '157 metri di gotico, l’Arca dei Re Magi e 533 gradini panoramici',
@@ -34,7 +38,8 @@ const guideTopics = [
   },
   {
     id: 'veedel',
-    tabLabel: '🏘️ I Quartieri (Veedel)',
+    tabLabel: 'I Quartieri (Veedel)',
+    emoji: '🏘️',
     badge: 'Vita Locale & Quartieri',
     title: 'Oltre il centro: cosa sono i "Veedel" di Colonia',
     subtitle: 'Una città policentrica fatta di quartieri-villaggio con un’identità fortissima',
@@ -50,11 +55,12 @@ const guideTopics = [
   },
   {
     id: 'drachenburg',
-    tabLabel: '🏰 Drachenburg',
+    tabLabel: 'Drachenburg',
+    emoji: '🏰',
     badge: 'Escursione Domenica • Ore 12:00',
     title: 'Castello di Drachenburg (Königswinter)',
     subtitle: 'Un castello da fiaba ottocentesco affacciato sulla valle del Reno',
-    image: '/images/drachenburg.jpg', 
+    image: '/images/drachenburg.jpg',
     paragraphs: [
       'Arroccato sulla collina del Drachenfels ("Roccia del Drago", dove secondo la leggenda dei Nibelunghi Sigfrido sconfisse il drago), Schloss Drachenburg non è una fortezza medievale ma una spettacolare residenza privata costruita a tempo di record tra il 1882 e il 1884 dal banchiere Stephan von Sarter.',
       'Mescola stile neogotico, affreschi epici, vetrate istoriate e terrazze panoramiche sul fiume Reno. Per raggiungerlo dalla stazione di Königswinter si può scegliere tra una camminata di circa 35 minuti nel bosco oppure la Drachenfelsbahn, la più antica ferrovia a cremagliera ancora in funzione in Germania (inaugurata nel 1883).',
@@ -62,22 +68,45 @@ const guideTopics = [
   },
 ];
 
+// Genera automaticamente gli 11 slot (i primi sono gli articoli pronti, gli altri sono segnaposto "In arrivo")
+const allSlots = Array.from({ length: TOTAL_ARTICLES }, (_, idx) => {
+  if (guideTopics[idx]) {
+    return { ...guideTopics[idx], number: idx + 1, comingSoon: false };
+  }
+  return {
+    id: `articolo-${idx + 1}`,
+    number: idx + 1,
+    tabLabel: 'In arrivo',
+    comingSoon: true,
+  };
+});
+
 export default function GuidaColonia() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialIdx = guideTopics.findIndex((t) => t.id === searchParams.get('tappa'));
-  const [activeIdx, setActiveIdx] = useState(initialIdx !== -1 ? initialIdx : 0);
 
-  useEffect(() => {
-    const idx = guideTopics.findIndex((t) => t.id === searchParams.get('tappa'));
-    if (idx !== -1) setActiveIdx(idx);
-  }, [searchParams]);
+  const foundIdx = allSlots.findIndex(
+    (item) => !item.comingSoon && item.id === searchParams.get('tappa')
+  );
+  const activeIdx = foundIdx !== -1 ? foundIdx : 0;
 
   const selectTopic = (idx) => {
-    setActiveIdx(idx);
-    setSearchParams({ tappa: guideTopics[idx].id });
+    const target = allSlots[idx];
+    if (!target || target.comingSoon) return;
+    setSearchParams({ tappa: target.id });
   };
 
-  const current = guideTopics[activeIdx];
+  // Naviga solo tra gli articoli già pubblicati saltando gli slot "In arrivo"
+  const goAdjacent = (direction) => {
+    const publishedIndices = allSlots
+      .map((item, idx) => (!item.comingSoon ? idx : -1))
+      .filter((idx) => idx !== -1);
+
+    const pos = publishedIndices.indexOf(activeIdx);
+    const nextPos = (pos + direction + publishedIndices.length) % publishedIndices.length;
+    selectTopic(publishedIndices[nextPos]);
+  };
+
+  const current = allSlots[activeIdx];
 
   return (
     <div>
@@ -88,23 +117,82 @@ export default function GuidaColonia() {
       </div>
 
       <div className="page-header">
-        <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <BookOpen size={26} /> Mini-Guida di Colonia
-        </h1>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+        >
+          <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
+            <BookOpen size={26} /> Mini-Guida di Colonia
+          </h1>
+          <span className="badge badge-amber" style={{ fontWeight: 800 }}>
+            {guideTopics.length} / {TOTAL_ARTICLES} articoli sbloccati
+          </span>
+        </div>
+        <p style={{ marginTop: '0.35rem' }}>
+          11 tappe culturali da scoprire prima di partire (11 è il numero magico di Colonia!).
+        </p>
       </div>
 
-      {/* Selettore rapido argomenti */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}>
-        {guideTopics.map((topic, idx) => (
-          <button
-            key={topic.id}
-            onClick={() => selectTopic(idx)}
-            className={`day-tab ${idx === activeIdx ? 'active' : ''}`}
-            style={{ padding: '0.55rem 0.95rem', fontSize: '0.88rem', fontWeight: 700 }}
-          >
-            {topic.tabLabel}
-          </button>
-        ))}
+      {/* Griglia numerata 01 - 11 */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
+          gap: '0.5rem',
+          marginBottom: '1.25rem',
+        }}
+      >
+        {allSlots.map((slot, idx) => {
+          const isActive = idx === activeIdx;
+          const numStr = String(slot.number).padStart(2, '0');
+
+          return (
+            <button
+              key={slot.id}
+              onClick={() => selectTopic(idx)}
+              disabled={slot.comingSoon}
+              className={`day-tab ${isActive ? 'active' : ''}`}
+              style={{
+                padding: '0.55rem 0.8rem',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                textAlign: 'left',
+                opacity: slot.comingSoon ? 0.5 : 1,
+                cursor: slot.comingSoon ? 'not-allowed' : 'pointer',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 900,
+                  padding: '0.1rem 0.35rem',
+                  borderRadius: '6px',
+                  backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : 'rgba(148,163,184,0.18)',
+                }}
+              >
+                {numStr}
+              </span>
+
+              {slot.comingSoon ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <Lock size={12} /> In arrivo
+                </span>
+              ) : (
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {slot.emoji} {slot.tabLabel}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Card principale con eventuale foto + testo */}
@@ -151,7 +239,7 @@ export default function GuidaColonia() {
             >
               <span className="badge badge-amber">{current.badge}</span>
               <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {activeIdx + 1} / {guideTopics.length}
+                Articolo {String(current.number).padStart(2, '0')} / {TOTAL_ARTICLES}
               </span>
             </div>
 
@@ -186,7 +274,7 @@ export default function GuidaColonia() {
           <button
             className="select"
             style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700 }}
-            onClick={() => selectTopic((activeIdx - 1 + guideTopics.length) % guideTopics.length)}
+            onClick={() => goAdjacent(-1)}
           >
             <ChevronLeft size={16} /> Precedente
           </button>
@@ -203,7 +291,7 @@ export default function GuidaColonia() {
               color: '#fff',
               borderColor: 'var(--primary)',
             }}
-            onClick={() => selectTopic((activeIdx + 1) % guideTopics.length)}
+            onClick={() => goAdjacent(1)}
           >
             Prossima <ChevronRight size={16} />
           </button>
