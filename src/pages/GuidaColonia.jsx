@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, BookOpen, Lock } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, BookOpen, Lock, HelpCircle } from 'lucide-react';
 
 const TOTAL_ARTICLES = 11;
 
-const guideTopics = [
-  {
+// Chiave = numero dello slot (1..11). Così puoi posizionare l'articolo 11 esattamente allo slot 11!
+const articlesBySlot = {
+  1: {
     id: 'birreria',
     tabLabel: 'Regole Birreria',
     emoji: '🍺',
@@ -22,7 +24,7 @@ const guideTopics = [
       'Kölsch è un termine protetto: secondo la Convenzione della Kölsch del marzo 1986, firmata da 24 birrifici, è una birra chiara, limpida, luppolata e ad alta fermentazione prodotta nell’area di Colonia. Dal 1997 è un marchio tutelato in tutta l’UE (IGP). Viene fermentata ad alta temperatura ma poi fatta maturare a freddo come una Pils: da qui nasce la sua leggera nota fruttata unita a un finale pulito e secco.',
     ],
   },
-  {
+  2: {
     id: 'duomo',
     tabLabel: 'Duomo',
     emoji: '⛪',
@@ -36,7 +38,7 @@ const guideTopics = [
       'Per chi vuole salire in cima: la scala a chiocciola della torre sud conta 533 gradini stretti e porta a circa 100 metri d’altezza con vista completa sul Reno e sui mercatini sottostanti.',
     ],
   },
-  {
+  3: {
     id: 'veedel',
     tabLabel: 'I Quartieri (Veedel)',
     emoji: '🏘️',
@@ -53,7 +55,7 @@ const guideTopics = [
       '• Kalk: sulla riva destra del Reno, popolare, verace e in piena trasformazione, perfetto per vedere l’anima più genuina e lavoratrice della città (proprio dove abbiamo la casa e il birrificio Sünner!).',
     ],
   },
-  {
+  4: {
     id: 'satzvey',
     tabLabel: 'Burg Satzvey',
     emoji: '🏰',
@@ -67,16 +69,30 @@ const guideTopics = [
       'Nel periodo dell’Avvento ospita la celebre Burgweihnacht: artigiani, musica dal vivo, fiaccole e bancarelle nei cortili del castello creano un’atmosfera medievale molto diversa dai classici mercatini del centro di Colonia.',
     ],
   },
-];
+  11: {
+    id: 'numero-11',
+    tabLabel: 'Il numero 11',
+    emoji: '🎭',
+    badge: 'Curiosità & Tradizione • Kölsche Elf',
+    title: 'Perché l’11 è il numero sacro di Colonia?',
+    subtitle: 'Il numero dei matti, l’eguaglianza tra cittadini e l’11 novembre alle 11:11',
+    image: '',
+    paragraphs: [
+      'A Colonia l’11 ("Elf") non è un numero qualunque: è il simbolo della città e del suo celebre Carnevale (Kölner Karneval). Non a caso la "quinta stagione" si inaugura ufficialmente ogni anno l’11 novembre (11/11) alle 11:11 in punto.',
+      'La sua origine risale alla Rivoluzione Francese e all’occupazione di Colonia nel 1794: il motto "Egalité" (Uguaglianza) veniva letto dai cittadini come "E-G-A-L" — che in tedesco significa "non importa, siamo tutti uguali" — e 11 (due "1" uno accanto all’altro) simboleggia proprio due persone uguali fianco a fianco.',
+      'Inoltre, nella tradizione medievale l’11 era considerato il "numero dei folli" (Narrenzahl): supera il 10 (i Comandamenti e le dita delle mani) ma non arriva al 12 (gli Apostoli e la perfezione). Per questo a Colonia il consiglio che organizza il Carnevale è composto da 11 membri ("Elferrat") e persino lo stemma cittadino porta 11 fiamme nere.',
+    ],
+  },
+};
 
-// Genera automaticamente gli 11 slot (i primi sono gli articoli pronti, gli altri sono segnaposto "In arrivo")
 const allSlots = Array.from({ length: TOTAL_ARTICLES }, (_, idx) => {
-  if (guideTopics[idx]) {
-    return { ...guideTopics[idx], number: idx + 1, comingSoon: false };
+  const slotNum = idx + 1;
+  if (articlesBySlot[slotNum]) {
+    return { ...articlesBySlot[slotNum], number: slotNum, comingSoon: false };
   }
   return {
-    id: `articolo-${idx + 1}`,
-    number: idx + 1,
+    id: `articolo-${slotNum}`,
+    number: slotNum,
     tabLabel: 'In arrivo',
     comingSoon: true,
   };
@@ -84,6 +100,9 @@ const allSlots = Array.from({ length: TOTAL_ARTICLES }, (_, idx) => {
 
 export default function GuidaColonia() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [showElevenTip, setShowElevenTip] = useState(false);
+
+  const unlockedCount = Object.keys(articlesBySlot).length;
 
   const foundIdx = allSlots.findIndex(
     (item) => !item.comingSoon && item.id === searchParams.get('tappa')
@@ -94,9 +113,9 @@ export default function GuidaColonia() {
     const target = allSlots[idx];
     if (!target || target.comingSoon) return;
     setSearchParams({ tappa: target.id });
+    setShowElevenTip(false);
   };
 
-  // Naviga solo tra gli articoli già pubblicati saltando gli slot "In arrivo"
   const goAdjacent = (direction) => {
     const publishedIndices = allSlots
       .map((item, idx) => (!item.comingSoon ? idx : -1))
@@ -131,11 +150,83 @@ export default function GuidaColonia() {
             <BookOpen size={26} /> Mini-Guida di Colonia
           </h1>
           <span className="badge badge-amber" style={{ fontWeight: 800 }}>
-            {guideTopics.length} / {TOTAL_ARTICLES} articoli sbloccati
+            {unlockedCount} / {TOTAL_ARTICLES} articoli sbloccati
           </span>
         </div>
-        <p style={{ marginTop: '0.35rem' }}>
-          11 tappe culturali da scoprire prima di partire (11 è il numero magico di Colonia!).
+
+        {/* Sottotitolo con Tooltip interattivo su "11" */}
+        <p style={{ marginTop: '0.45rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.35rem' }}>
+          <span>Scopri</span>
+
+          <span
+            style={{ position: 'relative', display: 'inline-block' }}
+            onMouseEnter={() => setShowElevenTip(true)}
+            onMouseLeave={() => setShowElevenTip(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setShowElevenTip((prev) => !prev)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.2rem',
+                fontWeight: 800,
+                color: 'var(--primary)',
+                backgroundColor: '#fef3c7',
+                border: '1px dashed #f59e0b',
+                borderRadius: '6px',
+                padding: '0.05rem 0.45rem',
+                cursor: 'pointer',
+              }}
+              aria-expanded={showElevenTip}
+            >
+              11 <HelpCircle size={13} />
+            </button>
+
+            {showElevenTip && (
+              <span
+                role="tooltip"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  left: 0,
+                  zIndex: 30,
+                  width: '230px',
+                  backgroundColor: '#0f172a',
+                  color: '#f8fafc',
+                  padding: '0.65rem 0.8rem',
+                  borderRadius: '10px',
+                  fontSize: '0.8rem',
+                  lineHeight: 1.4,
+                  boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
+                  border: '1px solid #334155',
+                }}
+              >
+                <strong style={{ display: 'block', color: '#fbbf24', marginBottom: '0.25rem' }}>
+                  Ma perché proprio 11?
+                </strong>
+                È il numero simbolo del Carnevale e della storia di Colonia.{' '}
+                <button
+                  type="button"
+                  onClick={() => selectTopic(10)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: '#34d399',
+                    fontWeight: 800,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: '0.8rem',
+                  }}
+                >
+                  Leggi l’articolo #11 →
+                </button>
+              </span>
+            )}
+          </span>
+
+          <span>fatti sulla città.</span>
         </p>
       </div>
 

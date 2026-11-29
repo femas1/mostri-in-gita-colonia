@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Shuffle,
+  ArrowRight
 } from "lucide-react";
 import MeteoColonia from "../components/MeteoColonia";
 import WhatsNewModal from "../components/WhatsNewModal";
@@ -112,7 +113,7 @@ const quizQuestions = [
     ],
     answerIdx: 1,
     explanation:
-      "Finché non metti il sottobicchiere (Bierdeckel) sopra la Stange da 0,2 l, il Köbes continuerà a portartene una fresca senza chiedere!",
+      "Finché non metti il sottobicchiere (Bierdeckel) sul bicchiere, il Köbes continuerà a portartene una fresca senza chiedere!",
   },
   {
     question: "Quanto sono alte le due torri del Duomo di Colonia?",
@@ -126,7 +127,7 @@ const quizQuestions = [
       "Sembrano gemelle, ma la torre nord misura 157,38 m mentre la sud è alta 157,34 m: esattamente 4 cm di differenza.",
   },
   {
-    question: "Cosa significa la scritta 'Hausordnung' a casa a Kalk?",
+    question: "Quale di questa tre regole vige a casa di Carlotta?",
     options: [
       "Si entra rigorosamente senza scarpe",
       "Bisogna portare una Kölsch al gatto",
@@ -134,7 +135,7 @@ const quizQuestions = [
     ],
     answerIdx: 0,
     explanation:
-      "Regola d'oro della casa a Kalk: si entra senza scarpe (e occhio al gatto tigrato!).",
+      "Si entra rigorosamente senza scarpe!",
   },
   {
     question: "Quanti gradini bisogna salire per arrivare in cima alla torre del Duomo?",
@@ -383,7 +384,7 @@ export default function MostriInGita() {
           ))}
         </div>
 
-        <div className="mt-10 text-center">
+        <div className="mt-10 flex flex-wrap justify-center items-center gap-4">
           <Link
             to="/programma"
             className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-7 py-3.5 rounded-xl transition-transform hover:scale-105 shadow-lg shadow-amber-400/20"
@@ -391,6 +392,12 @@ export default function MostriInGita() {
             <Calendar className="w-5 h-5" />
             Vedi programma completo
           </Link>
+          {/* <Link
+            to="/guida"
+            className="inline-flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-200 font-bold px-6 py-3.5 rounded-xl transition-all hover:scale-105"
+          >
+            📖 Guida e cultura locale
+          </Link> */}
         </div>
       </section>
 
@@ -578,12 +585,27 @@ export default function MostriInGita() {
               </button>
             </div>
 
-            <button
+            {/* <button
               onClick={randomCuriosity}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-emerald-400 text-xs font-bold cursor-pointer transition-colors"
             >
               <Shuffle className="w-3.5 h-3.5" /> Curiosità a caso
-            </button>
+            </button> */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={randomCuriosity}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-emerald-400 text-xs font-bold cursor-pointer transition-colors"
+              >
+                <Shuffle className="w-3.5 h-3.5" /> Curiosità a caso
+              </button>
+
+              {/* <Link
+                to="/guida"
+                className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors"
+              >
+                Leggi la guida completa <ArrowRight className="w-3.5 h-3.5" />
+              </Link> */}
+            </div>
           </div>
         </div>
       </section>
