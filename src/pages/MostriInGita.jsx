@@ -392,12 +392,12 @@ export default function MostriInGita() {
             <Calendar className="w-5 h-5" />
             Vedi programma completo
           </Link>
-          {/* <Link
+          <Link
             to="/guida"
             className="inline-flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-200 font-bold px-6 py-3.5 rounded-xl transition-all hover:scale-105"
           >
             📖 Guida e cultura locale
-          </Link> */}
+          </Link>
         </div>
       </section>
 
