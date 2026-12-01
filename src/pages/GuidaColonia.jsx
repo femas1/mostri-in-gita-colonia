@@ -118,7 +118,7 @@ const articlesBySlot = {
     title: "Il Döner è nato in Germania (e Colonia ne è una capitale)",
     subtitle:
       "Dall’invenzione per i lavoratori pendolari alla vibrante comunità turca di Keupstraße",
-    image: "/images/döner",
+    image: "/images/döner.jpg",
     paragraphs: [
       "Anche se la carne allo spiedo verticale ha radici nella tradizione ottomana, il Döner Kebab servito dentro il pane triangolare con insalata e salse è un’invenzione tutta tedesca, nata a Berlino nei primi anni ’70 per offrire un pasto caldo e veloce da mangiare camminando ai lavoratori.",
       "Come in quasi tutta la Germania, anche a Colonia la comunità turca ha plasmato profondamente l’identità della città sin dagli anni ’60 (con l’arrivo dei cosiddetti Gastarbeiter, i lavoratori ospiti).",
@@ -267,7 +267,28 @@ export default function GuidaColonia() {
   const current = allSlots[activeIdx];
 
   return (
-    <div>
+    <div style={{ paddingBottom: "4.5rem" }}>
+      <style>{`
+        .guida-mobile-picker {
+          display: block;
+          margin-bottom: 1rem;
+        }
+        .guida-desktop-tabs {
+          display: none;
+        }
+        @media (min-width: 768px) {
+          .guida-mobile-picker {
+            display: none;
+          }
+          .guida-desktop-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+          }
+        }
+      `}</style>
+
       <div style={{ marginBottom: "1rem" }}>
         <Link to="/" className="btn-link">
           <ArrowLeft size={16} /> Torna alla home
@@ -389,15 +410,44 @@ export default function GuidaColonia() {
         </p>
       </div>
 
-      {/* Griglia numerata 01 - 11 */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(175px, 1fr))",
-          gap: "0.5rem",
-          marginBottom: "1.25rem",
-        }}
-      >
+      {/* Selettore compatto su Mobile (< 768px) */}
+      <div className="guida-mobile-picker">
+        <label
+          htmlFor="guida-topic-select"
+          style={{
+            display: "block",
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            color: "var(--text-muted)",
+            marginBottom: "0.35rem",
+          }}
+        >
+          Vai all’articolo:
+        </label>
+        <select
+          id="guida-topic-select"
+          className="select"
+          value={activeIdx}
+          onChange={(e) => selectTopic(Number(e.target.value))}
+          style={{
+            width: "100%",
+            padding: "0.65rem 0.85rem",
+            fontSize: "0.92rem",
+            fontWeight: 700,
+            borderRadius: "10px",
+          }}
+        >
+          {allSlots.map((slot, idx) => (
+            <option key={slot.id} value={idx}>
+              {String(slot.number).padStart(2, "0")}. {slot.emoji}{" "}
+              {slot.tabLabel}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Griglia numerata 01 - 11 su Desktop (>= 768px) */}
+      <div className="guida-desktop-tabs">
         {allSlots.map((slot, idx) => {
           const isActive = idx === activeIdx;
           const numStr = String(slot.number).padStart(2, "0");
@@ -452,7 +502,7 @@ export default function GuidaColonia() {
           style={{
             display: "grid",
             gridTemplateColumns: current.image
-              ? "repeat(auto-fit, minmax(280px, 1fr))"
+              ? "repeat(auto-fit, minmax(260px, 1fr))"
               : "1fr",
             gap: "1.5rem",
             alignItems: "start",
@@ -594,6 +644,7 @@ export default function GuidaColonia() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            gap: "0.75rem",
             marginTop: "1.75rem",
             paddingTop: "1rem",
             borderTop: "1px solid #e2e8f0",
