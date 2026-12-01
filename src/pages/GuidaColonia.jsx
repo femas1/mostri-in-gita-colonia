@@ -1,12 +1,33 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, BookOpen, Lock, HelpCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  HelpCircle,
+  Volume2,
+  Square,
+} from 'lucide-react';
 
 const TOTAL_ARTICLES = 11;
 
-// Chiave = numero dello slot (1..11). Così puoi posizionare l'articolo 11 esattamente allo slot 11!
 const articlesBySlot = {
   1: {
+    id: 'duomo',
+    tabLabel: 'Duomo',
+    emoji: '⛪',
+    badge: 'Tappa Sabato • Ore 10:00',
+    title: 'Il Duomo di Colonia (Kölner Dom)',
+    subtitle: '157 metri di gotico, l’Arca dei Re Magi e 533 gradini panoramici',
+    image: '/images/koelner-dom.jpg',
+    paragraphs: [
+      'Simbolo assoluto della città e Patrimonio UNESCO, il Duomo di Colonia colpisce subito per le sue due torri gemelle alte 157 metri (la torre nord supera la sud di esattamente 4 cm). La costruzione iniziò nel 1248 per custodire le reliquie dei Re Magi e si concluse solo 632 anni dopo, nel 1880.',
+      'All’interno meritano una sosta lo Scrigno dorato dei Re Magi dietro l’altare maggiore, le vetrate medievali e la celebre vetrata contemporanea composta da oltre 11.000 quadrati colorati firmata da Gerhard Richter.',
+      'Per chi vuole salire in cima: la scala a chiocciola della torre sud conta 533 gradini stretti e porta a circa 100 metri d’altezza con vista completa sul Reno e sui mercatini sottostanti.',
+    ],
+  },
+  2: {
     id: 'birreria',
     tabLabel: 'Regole Birreria',
     emoji: '🍺',
@@ -22,20 +43,6 @@ const articlesBySlot = {
       'IV. IL CONTO SI FA SUL SOTTOBICCHIERE: Ogni Kölsch bevuta equivale a un segno a matita sul tuo sottobicchiere; si salda tutto alla fine.',
       'V. SI BEVE FRESCA: Viene servita tra gli 8 e i 10 gradi',
       'Kölsch è un termine protetto: secondo la Convenzione della Kölsch del marzo 1986, firmata da 24 birrifici, è una birra chiara, limpida, luppolata e ad alta fermentazione prodotta nell’area di Colonia. Dal 1997 è un marchio tutelato in tutta l’UE (IGP). Viene fermentata ad alta temperatura ma poi fatta maturare a freddo come una Pils: da qui nasce la sua leggera nota fruttata unita a un finale pulito e secco.',
-    ],
-  },
-  2: {
-    id: 'duomo',
-    tabLabel: 'Duomo',
-    emoji: '⛪',
-    badge: 'Tappa Sabato • Ore 10:00',
-    title: 'Il Duomo di Colonia (Kölner Dom)',
-    subtitle: '157 metri di gotico, l’Arca dei Re Magi e 533 gradini panoramici',
-    image: '/images/koelner-dom.jpg',
-    paragraphs: [
-      'Simbolo assoluto della città e Patrimonio UNESCO, il Duomo di Colonia colpisce subito per le sue due torri gemelle alte 157 metri (la torre nord supera la sud di esattamente 4 cm). La costruzione iniziò nel 1248 per custodire le reliquie dei Re Magi e si concluse solo 632 anni dopo, nel 1880.',
-      'All’interno meritano una sosta lo Scrigno dorato dei Re Magi dietro l’altare maggiore, le vetrate medievali e la celebre vetrata contemporanea composta da oltre 11.000 quadrati colorati firmata da Gerhard Richter.',
-      'Per chi vuole salire in cima: la scala a chiocciola della torre sud conta 533 gradini stretti e porta a circa 100 metri d’altezza con vista completa sul Reno e sui mercatini sottostanti.',
     ],
   },
   3: {
@@ -69,6 +76,94 @@ const articlesBySlot = {
       'Nel periodo dell’Avvento ospita la celebre Burgweihnacht: artigiani, musica dal vivo, fiaccole e bancarelle nei cortili del castello creano un’atmosfera medievale molto diversa dai classici mercatini del centro di Colonia.',
     ],
   },
+  5: {
+    id: 'pappagalli-verdi',
+    tabLabel: 'Pappagalli Verdi',
+    emoji: '🦜',
+    badge: 'Natura Urbana • Halsbandsittiche',
+    title: 'I 3.000 pappagallini verdi di Colonia',
+    subtitle: 'Perché i parchi lungo il Reno suonano come una foresta tropicale',
+    image: '/images/halsbandsittich.jpg',
+    audioUrl: '/audio/parakeet.mp3',
+    audioLabel: 'Ascolta il verso del parrocchetto dal collare',
+    paragraphs: [
+      'Camminando nei parchi di Colonia (soprattutto lungo il Reno, al Volksgarten o allo Stadtgarten) è facilissimo sentire un cinguettio acuto e metallico e vedere sfrecciare stormi verde brillante tra i rami spogli d’inverno: sono i parrocchetti dal collare (Halsbandsittiche), oggi stimati in circa 3.000 esemplari in città.',
+      'Originari dell’Asia meridionale e dell’Africa centrale, i primi esemplari furono liberati o fuggirono da voliere private alla fine degli anni ’60. Grazie al microclima più mite della valle del Reno e all’abbondanza di cibo nei parchi cittadini, si sono adattati perfettamente anche al freddo tedesco.',
+      'Premi il pulsante qui sotto per riconoscere subito il loro richiamo appena li sentiremo sugli alberi!',
+    ],
+  },
+  6: {
+    id: 'acqua-di-colonia',
+    tabLabel: '4711 vs Farina',
+    emoji: '🧴',
+    badge: 'Storia & Profumi • Eau de Cologne',
+    title: 'Acqua di Colonia: Farina contro 4711',
+    subtitle: 'L’inventore italiano del 1709 e la rivalità storica con il civico 4711',
+    image: '',
+    paragraphs: [
+      'Nel 1709 il profumiere italiano Giovanni Maria Farina (originario di Santa Maria Maggiore, in Val Vigezzo) fondò a Colonia la fabbrica di profumi più antica al mondo ancora in attività. Creò una fragranza fresca agli agrumi che gli ricordava "un mattino di primavera italiano dopo la pioggia" e la chiamò Eau de Cologne in onore della sua città adottiva.',
+      'Il successo fu immediato nelle corti europee — da Napoleone a Goethe, fino alla regina Vittoria — dando origine al nome italiano "Acqua di Colonia".',
+      'A fine Settecento entrò in scena la celebre rivale 4711 (che prende il nome dal numero civico assegnato dalle truppe francesi alla casa in Glockengasse nel 1794): dopo decenni di battaglie legali sull’uso del nome Farina, 4711 divenne un’icona popolare mondiale, mentre la Casa Farina (vicino al Rathaus) resta l’originale storica.',
+    ],
+  },
+  7: {
+    id: 'doener-cultura-turca',
+    tabLabel: 'Döner & Cultura Turca',
+    emoji: '🥙',
+    badge: 'Gastronomia & Società',
+    title: 'Il Döner è nato in Germania (e Colonia ne è una capitale)',
+    subtitle: 'Dall’invenzione per i lavoratori pendolari alla vibrante comunità turca di Keupstraße',
+    image: '',
+    paragraphs: [
+      'Anche se la carne allo spiedo verticale ha radici nella tradizione ottomana, il Döner Kebab servito dentro il pane triangolare con insalata e salse è un’invenzione tutta tedesca, nata a Berlino nei primi anni ’70 per offrire un pasto caldo e veloce da mangiare camminando ai lavoratori.',
+      'Come in quasi tutta la Germania, anche a Colonia la comunità turca ha plasmato profondamente l’identità della città sin dagli anni ’60 (con l’arrivo dei cosiddetti Gastarbeiter, i lavoratori ospiti).',
+      'Il cuore pulsante di questa cultura è Keupstraße nel quartiere di Mülheim (poco a nord di Kalk), soprannominata "Little Istanbul": una strada vivacissima piena di forni tradizionali, pasticcerie con baklava, sale da tè e alcuni dei migliori kebab e piatti alla brace di tutta la Renania.',
+    ],
+  },
+  8: {
+    id: 'heinzelmaennchen',
+    tabLabel: 'Gli Heinzelmännchen',
+    emoji: '🧙‍♂️',
+    badge: 'Leggende & Folklore • Alter Markt',
+    title: 'Chi sono gli Heinzelmännchen di Colonia?',
+    subtitle: 'I folletti notturni che lavoravano al posto degli artigiani (e perché sparirono per sempre)',
+    image: '',
+    paragraphs: [
+      'Secondo la leggenda più amata di Colonia, per secoli gli artigiani della città vissero una pacchia assoluta grazie agli Heinzelmännchen: piccoli folletti operosi che di notte uscivano dai loro nascondigli per finire il pane dei fornai, cucire i vestiti dei sarti, scolpire il legno dei falegnami e persino spillare il vino nelle cantine, mentre gli abitanti dormivano tranquilli.',
+      'L’unica regola era non provare mai a guardarli mentre lavoravano. Tutto finì per colpa della moglie curiosa di un sarto: una notte sparse dei piselli secchi sulle scale della bottega per farli scivolare e illuminò la stanza con una lanterna. I folletti ruzzolarono giù, si spaventarono e fuggirono dalla città per non tornare mai più — costringendo finalmente i cittadini di Colonia a rimboccarsi le maniche.',
+      'La storia divenne famosissima grazie alla ballata scritta nel 1836 dal poeta August Kopisch (che pare non avesse mai nemmeno visitato Colonia). Oggi li trovi ovunque: sulla fontana dell’Heinzelmännchenbrunnen vicino al Duomo e come tema ufficiale del grande mercatino di Natale tra Alter Markt e Heumarkt ("Heinzel’s Wintermärchen").',
+    ],
+  },
+  9: {
+    id: 'mercatini-natale',
+    tabLabel: 'Mercatini di Natale',
+    emoji: '🎄',
+    badge: 'Avvento • Weihnachtsmarkt',
+    title: 'Guida ai Mercatini di Natale (e alle tazze da collezione)',
+    subtitle: 'Ogni piazza ha un tema diverso — e una tazza di Glühwein tutta sua',
+    image: '',
+    paragraphs: [
+      'A differenza di molte città con un unico mercatino centrale, Colonia ospita diversi mercatini tematici a pochi minuti a piedi l’uno dall’altro:',
+      '• Heinzel’s Wintermärchen (Alter Markt & Heumarkt): il più suggestivo e grande, dedicato ai folletti leggendari della città, con pista di pattinaggio, vicoli di artigiani e vicoletti illuminati.',
+      '• Markt der Engel (Neumarkt): elegante e luminoso, con centinaia di stelle sospese tra gli alberi e figuranti vestiti da angeli.',
+      '• Weihnachtsmarkt am Kölner Dom (Roncalliplatz): proprio ai piedi del Duomo, attorno a un enorme albero di Natale e al palco con musica dal vivo.',
+      'Regola del Pfand (cauzione): quando ordini un Glühwein (vin brulé), paghi circa 3–4 € di cauzione per la tazza in ceramica decorata. Ogni mercatino ha la sua tazza con l’anno stampato: puoi restituirla allo stand per riprendere i soldi oppure tenerla come souvenir!',
+    ],
+  },
+  10: {
+    id: 'ponti-reno',
+    tabLabel: 'Ponti & Lucchetti',
+    emoji: '🌉',
+    badge: 'Sul Fiume • Hohenzollernbrücke',
+    title: 'Il ponte dei lucchetti e la vista cartolina sul Reno',
+    subtitle: 'Perché attraversare a piedi l’Hohenzollernbrücke al tramonto',
+    image: '',
+    paragraphs: [
+      'A pochi passi dal Duomo, l’Hohenzollernbrücke è il ponte ferroviario e pedonale più iconico di Colonia: ricostruito dopo la Seconda Guerra Mondiale con le sue tre grandi arcate in acciaio verniciato in "Kölner Grün", collega il centro storico alla riva destra (Deutz e Kalk).',
+      'Dal 2008 la passerella pedonale sud è diventata celebre per centinaia di migliaia di lucchetti dell’amore agganciati lungo le recinzioni — talmente tanti che si stima pesino oltre 40 tonnellate complessivamente.',
+      'Attraversarlo a piedi verso Deutz regala la vista panoramica più famosa della città: il Duomo illuminato, le case colorate del lungofiume (Fischmarkt) e i battelli sul Reno.',
+    ],
+  },
   11: {
     id: 'numero-11',
     tabLabel: 'Il numero 11',
@@ -87,43 +182,72 @@ const articlesBySlot = {
 
 const allSlots = Array.from({ length: TOTAL_ARTICLES }, (_, idx) => {
   const slotNum = idx + 1;
-  if (articlesBySlot[slotNum]) {
-    return { ...articlesBySlot[slotNum], number: slotNum, comingSoon: false };
-  }
-  return {
-    id: `articolo-${slotNum}`,
-    number: slotNum,
-    tabLabel: 'In arrivo',
-    comingSoon: true,
-  };
+  return { ...articlesBySlot[slotNum], number: slotNum };
 });
 
 export default function GuidaColonia() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showElevenTip, setShowElevenTip] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const audioRef = useRef(null);
 
-  const unlockedCount = Object.keys(articlesBySlot).length;
-
-  const foundIdx = allSlots.findIndex(
-    (item) => !item.comingSoon && item.id === searchParams.get('tappa')
-  );
+  const foundIdx = allSlots.findIndex((item) => item.id === searchParams.get('tappa'));
   const activeIdx = foundIdx !== -1 ? foundIdx : 0;
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setIsPlayingAudio(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
 
   const selectTopic = (idx) => {
     const target = allSlots[idx];
-    if (!target || target.comingSoon) return;
+    if (!target) return;
+    stopAudio();
+    setAudioError(false);
     setSearchParams({ tappa: target.id });
     setShowElevenTip(false);
   };
 
   const goAdjacent = (direction) => {
-    const publishedIndices = allSlots
-      .map((item, idx) => (!item.comingSoon ? idx : -1))
-      .filter((idx) => idx !== -1);
+    const nextIdx = (activeIdx + direction + allSlots.length) % allSlots.length;
+    selectTopic(nextIdx);
+  };
 
-    const pos = publishedIndices.indexOf(activeIdx);
-    const nextPos = (pos + direction + publishedIndices.length) % publishedIndices.length;
-    selectTopic(publishedIndices[nextPos]);
+  const toggleAudio = (url) => {
+    if (isPlayingAudio) {
+      stopAudio();
+      return;
+    }
+
+    setAudioError(false);
+    if (!audioRef.current || audioRef.current.src !== new URL(url, window.location.origin).href) {
+      audioRef.current = new Audio(url);
+      audioRef.current.onended = () => setIsPlayingAudio(false);
+      audioRef.current.onerror = () => {
+        setIsPlayingAudio(false);
+        setAudioError(true);
+      };
+    }
+
+    audioRef.current
+      .play()
+      .then(() => setIsPlayingAudio(true))
+      .catch(() => {
+        setIsPlayingAudio(false);
+        setAudioError(true);
+      });
   };
 
   const current = allSlots[activeIdx];
@@ -150,13 +274,13 @@ export default function GuidaColonia() {
             <BookOpen size={26} /> Mini-Guida di Colonia
           </h1>
           <span className="badge badge-amber" style={{ fontWeight: 800 }}>
-            {unlockedCount} / {TOTAL_ARTICLES} articoli sbloccati
+            {TOTAL_ARTICLES} / {TOTAL_ARTICLES} articoli completi
           </span>
         </div>
 
         {/* Sottotitolo con Tooltip interattivo su "11" */}
         <p style={{ marginTop: '0.45rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.35rem' }}>
-          <span>Scopri</span>
+          <span>Scopri le</span>
 
           <span
             style={{ position: 'relative', display: 'inline-block' }}
@@ -226,7 +350,7 @@ export default function GuidaColonia() {
             )}
           </span>
 
-          <span>fatti sulla città.</span>
+          <span>tappe culturali della città prima di partire.</span>
         </p>
       </div>
 
@@ -247,7 +371,6 @@ export default function GuidaColonia() {
             <button
               key={slot.id}
               onClick={() => selectTopic(idx)}
-              disabled={slot.comingSoon}
               className={`day-tab ${isActive ? 'active' : ''}`}
               style={{
                 padding: '0.55rem 0.8rem',
@@ -257,8 +380,7 @@ export default function GuidaColonia() {
                 alignItems: 'center',
                 gap: '0.45rem',
                 textAlign: 'left',
-                opacity: slot.comingSoon ? 0.5 : 1,
-                cursor: slot.comingSoon ? 'not-allowed' : 'pointer',
+                cursor: 'pointer',
               }}
             >
               <span
@@ -273,15 +395,9 @@ export default function GuidaColonia() {
                 {numStr}
               </span>
 
-              {slot.comingSoon ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <Lock size={12} /> In arrivo
-                </span>
-              ) : (
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {slot.emoji} {slot.tabLabel}
-                </span>
-              )}
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {slot.emoji} {slot.tabLabel}
+              </span>
             </button>
           );
         })}
@@ -349,6 +465,45 @@ export default function GuidaColonia() {
                 </p>
               ))}
             </div>
+
+            {/* Bottone Audio opzionale (es. verso del pappagallo) */}
+            {current.audioUrl && (
+              <div style={{ marginTop: '1.25rem' }}>
+                <button
+                  type="button"
+                  onClick={() => toggleAudio(current.audioUrl)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    padding: '0.65rem 1.1rem',
+                    borderRadius: '10px',
+                    border: '1px solid #10b981',
+                    backgroundColor: isPlayingAudio ? '#065f46' : '#ecfdf5',
+                    color: isPlayingAudio ? '#ffffff' : '#065f46',
+                    fontWeight: 800,
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {isPlayingAudio ? (
+                    <>
+                      <Square size={15} /> Ferma audio
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={17} /> {current.audioLabel || 'Ascolta audio'}
+                    </>
+                  )}
+                </button>
+
+                {audioError && (
+                  <p style={{ marginTop: '0.45rem', fontSize: '0.8rem', color: '#b91c1c' }}>
+                    File audio non trovato: aggiungi <code>public/audio/parakeet.mp3</code> per attivare il suono.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
