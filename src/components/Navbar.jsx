@@ -15,9 +15,9 @@ export default function Navbar() {
         <NavLink to="/programma" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           <Calendar size={16} /> Programma
         </NavLink>
-        {/* <NavLink to="/guida" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+        <NavLink to="/guida" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
         <Compass size={16}/>  Scopri Colonia
-        </NavLink> */}
+        </NavLink>
         <NavLink to="/trasporti" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           <Train size={16} /> Trasporti
         </NavLink>

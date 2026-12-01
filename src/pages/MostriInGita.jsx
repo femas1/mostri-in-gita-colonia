@@ -599,12 +599,12 @@ export default function MostriInGita() {
                 <Shuffle className="w-3.5 h-3.5" /> Curiosità a caso
               </button>
 
-              {/* <Link
+              <Link
                 to="/guida"
                 className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors"
               >
                 Leggi la guida completa <ArrowRight className="w-3.5 h-3.5" />
-              </Link> */}
+              </Link>
             </div>
           </div>
         </div>
