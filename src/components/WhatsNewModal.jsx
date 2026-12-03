@@ -6,16 +6,16 @@ import { Sparkles, X, ArrowRight } from "lucide-react";
 // CONFIGURAZIONE ULTIMA NOVITÀ (modifica solo questo oggetto per i prossimi update)
 // =========================================================================
 const LATEST_UPDATE = {
-  version: "v2-burg-satzvey", // Cambia questa stringa per far riapparire il popup a tutti
-  badge: "Novità mostruose  ",
-  title: "Cambio di programma! 🏰",
+  version: "v2-guida-colonia", // Cambia questa stringa per far riapparire il popup a tutti
+  badge: "Nuova sezione",
+  title: "Guida di Colonia in 11 Punti",
   items: [
-    "Nuova tappa Domenica 06/12: al posto di Drachenburg (sold-out) andiamo al castello sull’acqua di Burg Satzvey per il mercatino natalizio medievale!",
+    "Scopri 11 fatti sulla città di Colonia",
   ],
   // Metti cta: null se per un futuro avviso non ti serve il bottone con link
   cta: {
-    label: "Vedi nuova tappa",
-    to: "/programma?giorno=06/12",
+    label: "Vai alla guida",
+    to: "/guida",
   },
 };
 
