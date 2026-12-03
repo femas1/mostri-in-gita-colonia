@@ -200,6 +200,7 @@ export default function GuidaColonia() {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const audioRef = useRef(null);
+  const topRef = useRef(null);
 
   const foundIdx = allSlots.findIndex(
     (item) => item.id === searchParams.get("tappa"),
@@ -229,6 +230,7 @@ export default function GuidaColonia() {
     setAudioError(false);
     setSearchParams({ tappa: target.id });
     setShowElevenTip(false);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const goAdjacent = (direction) => {
@@ -267,7 +269,7 @@ export default function GuidaColonia() {
   const current = allSlots[activeIdx];
 
   return (
-    <div style={{ paddingBottom: "4.5rem" }}>
+    <div ref={topRef} style={{ paddingBottom: "4.5rem" }}>
       <style>{`
         .guida-mobile-picker {
           display: block;

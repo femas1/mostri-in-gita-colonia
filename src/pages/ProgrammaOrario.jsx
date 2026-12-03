@@ -37,7 +37,7 @@ const dailySchedule = [
         title: '',
         location: 'Köln Hbf & Aeroporto DUS',
         details:
-          '• 19:05 Köln Hbf: Bonomo, Ada, Yuri\n• 19:30 DUS: Gigia, Mangus\n• 20:05 DUS: Mincix, Rossella, Cosimo, Greta',
+          '• 19:05 Köln Hbf: Bonomo, Ada, Yuri\n• 19:10 DUS: Gigia, Mangus\n• 20:05 DUS: Mincix, Rossella, Cosimo, Greta',
       },
       {
         time: '20:00',
