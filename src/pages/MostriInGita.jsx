@@ -162,12 +162,12 @@ const quizQuestions = [
 ];
 
 export default function MostriInGita() {
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    mins: 0,
-    secs: 0,
-  });
+  // const [timeLeft, setTimeLeft] = useState({
+  //   days: 0,
+  //   hours: 0,
+  //   mins: 0,
+  //   secs: 0,
+  // });
   const [curiosityCat, setCuriosityCat] = useState("Tutte");
   const [curiosityIdx, setCuriosityIdx] = useState(0);
   const [quizIdx, setQuizIdx] = useState(0);
@@ -201,21 +201,21 @@ export default function MostriInGita() {
     setQuizFinished(false);
   };
 
-  useEffect(() => {
-    const target = new Date("2026-12-04T09:35:00").getTime();
-    const updateTimer = () => {
-      const diff = Math.max(0, target - Date.now());
-      setTimeLeft({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        mins: Math.floor((diff / 1000 / 60) % 60),
-        secs: Math.floor((diff / 1000) % 60),
-      });
-    };
-    updateTimer();
-    const id = setInterval(updateTimer, 1000);
-    return () => clearInterval(id);
-  }, []);
+  // useEffect(() => {
+  //   const target = new Date("2026-12-04T09:35:00").getTime();
+  //   const updateTimer = () => {
+  //     const diff = Math.max(0, target - Date.now());
+  //     setTimeLeft({
+  //       days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+  //       hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+  //       mins: Math.floor((diff / 1000 / 60) % 60),
+  //       secs: Math.floor((diff / 1000) % 60),
+  //     });
+  //   };
+  //   updateTimer();
+  //   const id = setInterval(updateTimer, 1000);
+  //   return () => clearInterval(id);
+  // }, []);
 
   const categories = [
     "Tutte",
@@ -328,7 +328,8 @@ export default function MostriInGita() {
           </h1>
 
           {/* Countdown Box */}
-          <div className="max-w-2xl mx-auto bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl mb-10">
+         {/*
+          </div> <div className="max-w-2xl mx-auto bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl mb-10">
             <div className="grid grid-cols-4 gap-3 sm:gap-5">
               {[
                 { label: "Giorni", val: timeLeft.days },
@@ -349,8 +350,7 @@ export default function MostriInGita() {
                 </div>
               ))}
             </div>
-          </div>
-
+*/}
           <MeteoColonia dark/>
         </div>
       </section>
